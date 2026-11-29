@@ -1,12 +1,12 @@
 // طبقة البيانات: Firestore عند ربط Firebase، وإلا وضع تجريبي على الجهاز
-import { firebaseConfig, ADMIN_EMAILS } from './firebase-config.js?v=11';
-import { ALL_Q } from './schema.js?v=11';
+import { firebaseConfig, ADMIN_EMAILS } from './firebase-config.js?v=20';
+import { ALL_Q, INFO } from './schema.js?v=20';
 
 export const DEMO = !firebaseConfig?.apiKey || /PASTE|YOUR_/i.test(firebaseConfig.apiKey);
-export const COLLECTION = 'responses';
+export const COLLECTION = 'interviews';
 
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
-const LS_KEY = 'obhur_demo_responses';
+const LS_KEY = 'majid_demo_interviews';
 let ctx = null;
 
 async function fb() {
@@ -24,7 +24,7 @@ function readLocal() {
   try { return JSON.parse(localStorage.getItem(LS_KEY)) || []; } catch { return []; }
 }
 
-export async function saveResponse(data) {
+export async function saveInterview(data) {
   if (DEMO) {
     const list = readLocal();
     list.push({ ...data, id: 'local-' + Date.now(), createdAt: Date.now() });
@@ -36,13 +36,10 @@ export async function saveResponse(data) {
   await fs.addDoc(fs.collection(db, COLLECTION), { ...data, createdAt: fs.serverTimestamp() });
 }
 
-export async function subscribeResponses(onData, onError) {
+// القراءة متاحة للمسؤول فقط (قواعد Firestore)
+export async function subscribeInterviews(onData, onError) {
   if (DEMO) {
-    const emit = () => {
-      const local = readLocal();
-      const all = [...local, ...sample()].sort((a, b) => b.createdAt - a.createdAt);
-      onData(all);
-    };
+    const emit = () => onData([...readLocal(), ...sample()].sort((a, b) => b.createdAt - a.createdAt));
     emit();
     window.addEventListener('storage', e => { if (e.key === LS_KEY) emit(); });
     return () => {};
@@ -57,42 +54,6 @@ export async function subscribeResponses(onData, onError) {
   }, onError);
 }
 
-// بيانات تجريبية ثابتة لمعاينة لوحة التجميع قبل ربط Firebase
-let _sample;
-function sample() {
-  if (_sample) return _sample;
-  let s = 611;
-  const rnd = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const pick = a => a[Math.floor(rnd() * a.length)];
-  const weak = new Set(['r2', 'r3', 'r8', 'r11']);
-  const notes = ['نحتاج مظلات أكثر قرب الممشى', 'الإضاءة ممتازة بالليل', 'نتمنى دورات مياه أكثر', 'مكان جميل للعائلات', 'زحمة المواقف نهاية الأسبوع', 'العصر حار جداً بدون ظل'];
-  const out = [];
-  const now = Date.now();
-  for (let i = 0; i < 48; i++) {
-    const r = { id: 'demo-' + i, demo: true, consent: true, createdAt: now - Math.floor(rnd() * 12) * 864e5 - Math.floor(rnd() * 864e5) };
-    for (const q of ALL_Q) {
-      if (q.type === 'single') r[q.id] = pick(q.options).v;
-      else if (q.type === 'multi') {
-        const opts = q.options.filter(x => !(q.exclusive || []).includes(x.v));
-        const k = 1 + Math.floor(rnd() * 3);
-        const set = new Set();
-        while (set.size < k) set.add(pick(opts).v);
-        r[q.id] = [...set];
-      } else if (q.type === 'rating') {
-        r[q.id] = {};
-        for (const it of q.items) {
-          r[q.id][it.v] = rnd() < 0.07 ? 'dk' : Math.max(1, Math.min(5, Math.round(2.3 + rnd() * 2.8 - (weak.has(it.v) ? 1.1 : 0))));
-        }
-      } else if (q.type === 'thermal') r[q.id] = Math.max(-3, Math.min(3, Math.round(rnd() * 3.5 - 0.6)));
-      else if (q.type === 'text' && rnd() < 0.25) r[q.id] = pick(notes);
-    }
-    if (r.q12 === 'sun') r.q11 = Math.min(3, r.q11 + 1);
-    if (r.q12 === 'cafe') r.q11 = Math.max(-3, r.q11 - 1);
-    out.push(r);
-  }
-  return (_sample = out);
-}
-
 /* ---------- admin: Google sign-in + delete ---------- */
 let authCtx = null;
 async function fa() {
@@ -105,7 +66,7 @@ async function fa() {
 export const isAdminEmail = email => !!email && ADMIN_EMAILS.map(e => e.toLowerCase()).includes(String(email).toLowerCase());
 
 export async function onAdminChange(cb) {
-  if (DEMO) { cb({ email: 'demo', demo: true }); return; }
+  if (DEMO) { cb({ email: 'demo', admin: true, demo: true }); return; }
   const { A, auth } = await fa();
   A.onAuthStateChanged(auth, u => cb(u ? { email: u.email, admin: isAdminEmail(u.email) && u.emailVerified } : null));
 }
@@ -123,7 +84,7 @@ export async function adminSignOut() {
   const { A, auth } = await fa();
   await A.signOut(auth);
 }
-export async function deleteResponses(ids) {
+export async function deleteInterviews(ids) {
   if (DEMO) {
     const keep = readLocal().filter(r => !ids.includes(r.id));
     try { localStorage.setItem(LS_KEY, JSON.stringify(keep)); } catch {}
@@ -137,3 +98,47 @@ export async function deleteResponses(ids) {
     await batch.commit();
   }
 }
+
+/* ---------- بيانات تجريبية لمعاينة صفحة النتائج قبل ربط Firebase ---------- */
+let _sample;
+function sample() {
+  if (_sample) return _sample;
+  let s = 2022;
+  const rnd = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const people = [
+    ['م. خالد العتيبي', 'مدير المشروع', 'manager'], ['م. سارة الغامدي', 'مهندسة المشروع', 'engineer'],
+    ['م. فهد الزهراني', 'مهندس مدني', 'engineer'], ['أ. ريم الحربي', 'مديرة التشغيل', 'manager'],
+    ['م. عبدالله القحطاني', 'مهندس زراعة', 'engineer'], ['م. نورة الشهري', 'مسؤولة الصيانة', 'other'],
+  ];
+  const out = [];
+  people.forEach(([name, position, role], i) => {
+    const ans = { q1: role }, other = {}, notes = {};
+    for (const q of ALL_Q) {
+      if (q.id === 'q1') continue;
+      if (q.type === 'single') ans[q.id] = pick(q.options).v;
+      else if (q.type === 'multi') {
+        const opts = q.options.filter(x => !(q.exclusive || []).includes(x.v));
+        const set = new Set(); const k = 1 + Math.floor(rnd() * 3);
+        while (set.size < Math.min(k, opts.length)) set.add(pick(opts).v);
+        ans[q.id] = [...set];
+      } else if (q.type === 'matrix') {
+        ans[q.id] = Object.fromEntries(q.rows.map((r, j) => [r.v, j === 3 ? pick(['none', 'partial']) : pick(q.options).v]));
+      }
+      for (const sq of q.subs || []) ans[sq.id] = sq.type === 'multi' ? [pick(sq.options).v] : pick(sq.options).v;
+      const val = ans[q.id];
+      if (val === 'other' || (Array.isArray(val) && val.includes('other'))) other[q.id] = pick(['حسب توجيه الأمانة', 'اعتبارات السلامة', 'نخيل الدوم', 'كود المناظر الطبيعية']);
+    }
+    if (role === 'other') other.q1 = 'مسؤولة الصيانة';
+    ans.q30 = pick(['مدير التشغيل في الأمانة', 'المكتب الاستشاري للمشروع', '']);
+    ans.q31 = pick(['المسار R4 يحتاج مظلات عاجلة لأن الإقبال عليه يقل في الصيف.', 'نخطط لإضافة رذاذ ماء قرب منطقة الألعاب.', '']);
+    notes.q8 = i % 2 ? 'ذكر أن R4 هو الأكثر تعرضاً للشمس بعد العصر.' : '';
+    out.push({
+      id: 'demo-' + i, demo: true, createdAt: Date.now() - i * 2.3 * 864e5,
+      info: { name, position, datetime: '', place: 'حديقة الأمير ماجد', duration: `${25 + i * 5} دقيقة` },
+      ans, other, notes,
+    });
+  });
+  return (_sample = out);
+}
+export const INFO_FIELDS = INFO;

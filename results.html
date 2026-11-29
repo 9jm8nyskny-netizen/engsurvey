@@ -6,13 +6,13 @@
 <meta name="theme-color" content="#eaf5f4">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex">
-<title>تجميع الاستبيان · واجهة أبحر</title>
-<link rel="preload" as="image" href="img/obhur.jpg?v=11">
+<title>نتائج المقابلات · حديقة الأمير ماجد</title>
+<link rel="preload" as="image" href="img/routes-map.jpg?v=20">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230c5a62%27/%3E%3Cpath d=%27M4 20c4-4 8 4 12 0s8 4 12 0v8H4z%27 fill=%27%23f6f0e6%27/%3E%3Ccircle cx=%2722%27 cy=%2711%27 r=%275%27 fill=%27%23e2773a%27/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/style.css?v=11">
+<link rel="stylesheet" href="css/style.css?v=20">
 <style>
   .wrap { max-width: 1180px; }
   .hero-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
@@ -161,6 +161,46 @@
     .print-head { display: block; font-size: 11px; color: #5d6f71; margin-top: 4px; }
     .live i { animation: none; }
   }
+
+  /* ---------- interviews ---------- */
+  .gate { max-width: 520px; margin: 30px auto; text-align: center; padding: 34px 22px !important; }
+  .gate .lock { width: 64px; height: 64px; border-radius: 50%; background: var(--sea-soft); color: var(--sea); display: grid; place-items: center; margin: 0 auto 12px; }
+  .gate h2 { margin: 0 0 6px; }
+  .gate p { color: var(--muted); margin: 0 0 18px; }
+  .others { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .others .t { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .oth { background: var(--sand); border-radius: 10px; padding: 6px 10px; font-size: 13.5px; }
+  .oth .who { color: var(--muted); font-size: 11.5px; margin-inline-start: 6px; }
+  .oth.note { background: #fffdf3; border: 1px dashed #e6d9b8; }
+  .subhead { font-size: 13px; font-weight: 700; color: var(--ink); margin: 12px 0 4px; }
+  .mrow { display: grid; grid-template-columns: 46px 1fr; gap: 10px; align-items: center; padding: 6px 0; }
+  .mlab { color: #fff; font-weight: 700; text-align: center; border-radius: 8px; padding: 4px 0; direction: ltr; font-size: 13px; }
+  .route-R1 { background: #2ea043; } .route-R2 { background: #d4a106; } .route-R3 { background: #1f5fd6; } .route-R4 { background: #d63a8c; }
+  .mstack { display: flex; height: 22px; border-radius: 6px; overflow: hidden; background: var(--sand-2); font-size: 11.5px; color: #fff; font-weight: 700; }
+  .mstack span { display: grid; place-items: center; overflow: hidden; white-space: nowrap; }
+  .role-chip { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 9px; }
+  .rc-manager { background: #fdebd9; color: #9a4b12; } .rc-engineer { background: #e6effa; color: #24548f; } .rc-other { background: #eee; color: #555; }
+  .btn-view { background: var(--sea-soft); color: var(--sea); border: 0; border-radius: 8px; padding: 6px 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .view-box { text-align: right; max-width: 820px; }
+  .v-head { border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 8px; }
+  .v-head h2 { margin: 0; font-size: 22px; color: #0a3f45; }
+  .v-info { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px 14px; font-size: 13.5px; margin-top: 8px; }
+  .v-info b { color: var(--muted); font-weight: 600; font-size: 12px; display: block; }
+  .v-sec { margin: 16px 0 6px; font-size: 15px; color: var(--sea); }
+  .v-q { display: grid; grid-template-columns: 30px 1fr; gap: 8px; padding: 8px 0; border-top: 1px solid #f0ebe0; font-size: 14px; }
+  .v-q .n { color: var(--sea); font-weight: 700; }
+  .v-q .qt { font-weight: 600; }
+  .v-q .a { margin-top: 3px; }
+  .v-q .a.empty { color: #b0a898; padding: 0; text-align: right; }
+  .v-q .nt { margin-top: 4px; background: #fffdf3; border: 1px dashed #e6d9b8; border-radius: 8px; padding: 4px 8px; font-size: 13px; }
+  @media print {
+    body.print-one > *:not(#viewModal) { display: none !important; }
+    body.print-one::before, body.print-one::after { display: none !important; }
+    body.print-one #viewModal { position: static; display: block !important; background: none; padding: 0; }
+    body.print-one .modal-box { max-height: none; overflow: visible; box-shadow: none; padding: 0; max-width: none; }
+    body.print-one .modal-actions { display: none !important; }
+    .v-q { break-inside: avoid; }
+  }
 </style>
 </head>
 <body>
@@ -168,11 +208,11 @@
   <div class="hero2-inner">
     <div class="hero2-text">
       <span class="badge" id="modeBadge"><span class="live"><i></i> مباشر</span></span>
-      <h1>تجميع استبيان واجهة أبحر</h1>
-      <span class="en">Obhur Waterfront Survey — Results</span>
+      <h1>نتائج مقابلات حديقة الأمير ماجد</h1>
+      <span class="en">Prince Majid Park Interviews — Results (private)</span>
       <div class="tools" style="margin-top:14px">
-        <a class="tbtn2" href="index.html" target="_blank" rel="noopener">فتح الاستبيان ↗</a>
-        <button class="tbtn2" id="copyLink">نسخ رابط الاستبيان</button>
+        <a class="tbtn2" href="index.html" target="_blank" rel="noopener">فتح المقابلة ↗</a>
+        <button class="tbtn2" id="copyLink">نسخ رابط المقابلة</button>
         <button class="tbtn2" id="qrBtn">رمز QR</button>
         <button class="tbtn2" id="csvBtn">تصدير Excel (CSV)</button>
         <button class="tbtn2" id="printBtn">طباعة / PDF</button>
@@ -184,13 +224,13 @@
 
 <main class="wrap" id="main">
   <div class="filters" id="filters"></div>
-  <div id="dash"><div class="state">جارٍ تحميل الردود…</div></div>
+  <div id="dash"><div class="state">جارٍ التحقق…</div></div>
 </main>
-<div id="demoBanner" class="demo" style="margin:0 16px 24px" hidden>وضع تجريبي: Firebase غير مربوط بعد — تعرض الصفحة 48 رداً وهمياً للمعاينة + أي ردود أرسلتها من هذا الجهاز.</div>
+<div id="demoBanner" class="demo" style="margin:0 16px 24px" hidden>وضع تجريبي: Firebase غير مربوط بعد — تعرض الصفحة 6 مقابلات وهمية للمعاينة + أي مقابلة حفظتها من هذا الجهاز.</div>
 
-<div class="modal" id="qrModal" role="dialog" aria-modal="true" aria-label="رمز QR للاستبيان">
+<div class="modal" id="qrModal" role="dialog" aria-modal="true" aria-label="رمز QR للمقابلة">
   <div class="modal-box">
-    <h3 style="margin:0 0 4px">بطاقة QR للاستبيان</h3>
+    <h3 style="margin:0 0 4px">بطاقة QR للمقابلة</h3>
     <p style="margin:0;color:var(--muted);font-size:14px">جاهزة للطباعة أو المشاركة</p>
     <div id="qrBox"></div>
     <div class="modal-actions">
@@ -200,9 +240,18 @@
     </div>
   </div>
 </div>
+<div class="modal" id="viewModal" role="dialog" aria-modal="true" aria-label="تفاصيل المقابلة">
+  <div class="modal-box view-box">
+    <div id="viewBody"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="viewPrint">طباعة هذه المقابلة / PDF</button>
+      <button class="btn btn-ghost" id="viewClose">إغلاق</button>
+    </div>
+  </div>
+</div>
 <div id="toast" class="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-<script type="module" src="js/results.js?v=11"></script>
+<script type="module" src="js/results.js?v=20"></script>
 </body>
 </html>
