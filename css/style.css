@@ -201,7 +201,7 @@ html { background: var(--sand); }
 body { background: transparent; position: relative; min-height: 100vh; }
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -2;
-  background: #d9e4d6 url("../img/routes-map.jpg?v=25") center 38% / cover no-repeat;
+  background: #d9e4d6 url("../img/routes-map.jpg?v=26") center 38% / cover no-repeat;
 }
 body::after {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
@@ -331,3 +331,5 @@ body::after {
 .mapview.zoomed .mv-stage { display: block; }
 .mapview.zoomed .mv-stage img { max-width: none; max-height: none; width: 1448px; cursor: zoom-out; }
 @media (min-width: 1500px) { .mapview.zoomed .mv-stage img { width: 2200px; } }
+
+.info-card .info-grid { grid-template-columns: 1fr; }

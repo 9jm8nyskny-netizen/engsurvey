@@ -1,5 +1,5 @@
-import { SECTIONS, ALL_Q, Q, INFO, TITLE, optLabel } from './schema.js?v=25';
-import { subscribeInterviews, DEMO, onAdminChange, adminSignIn, adminSignOut, deleteInterviews } from './data.js?v=25';
+import { SECTIONS, ALL_Q, Q, INFO, TITLE, optLabel } from './schema.js?v=26';
+import { subscribeInterviews, DEMO, onAdminChange, adminSignIn, adminSignOut, deleteInterviews } from './data.js?v=26';
 
 const dash = document.getElementById('dash');
 const filtersEl = document.getElementById('filters');
@@ -107,7 +107,7 @@ function questionPanel(rows, q) {
     wide = true;
     const list = rows.filter(r => r.ans?.[q.id]);
     n = list.length;
-    body = list.length ? `<div class="comments">${list.map(r => `<div class="cmt">${esc(r.ans[q.id])}<div class="m">${esc(who(r))}${r.info?.position ? ' · ' + esc(r.info.position) : ''}</div></div>`).join('')}</div>` : '<div class="empty">لا توجد إجابات</div>';
+    body = list.length ? `<div class="comments">${list.map(r => `<div class="cmt">${esc(r.ans[q.id])}<div class="m">${esc(who(r))}</div></div>`).join('')}</div>` : '<div class="empty">لا توجد إجابات</div>';
   }
   return `
   <div class="panel ${wide ? 'span-all' : ''}">
@@ -131,7 +131,7 @@ function listPanel(rows) {
     <div class="rec-wrap"><table class="rec">
       <thead><tr>
         ${can ? '<th class="ck"></th>' : ''}
-        <th>المشارك</th><th>المنصب</th><th>الدور</th><th>وقت الحفظ</th><th></th>
+        <th>المشارك</th><th>الدور</th><th>وقت الحفظ</th><th></th>
       </tr></thead>
       <tbody>${rows.map(r => {
         const role = r.ans?.q1;
@@ -139,14 +139,13 @@ function listPanel(rows) {
         return `<tr class="${selected.has(r.id) ? 'sel' : ''}">
           ${can ? `<td class="ck">${deletable(r.id) ? `<input type="checkbox" data-sel="${esc(r.id)}" ${selected.has(r.id) ? 'checked' : ''} aria-label="تحديد">` : ''}</td>` : ''}
           <td><b>${esc(who(r))}</b></td>
-          <td>${esc(r.info?.position || '—')}</td>
           <td><span class="role-chip rc-${esc(role || 'other')}">${esc(roleTxt)}</span></td>
           <td class="nowrap">${fmtDate(r.createdAt)}</td>
           <td class="nowrap"><button class="btn-view" data-view="${esc(r.id)}">عرض</button>
             ${can && deletable(r.id) ? `<button class="btn-x" data-del="${esc(r.id)}" title="حذف" aria-label="حذف" style="display:inline-grid;vertical-align:middle">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>` : ''}</td>
         </tr>`;
-      }).join('') || `<tr><td colspan="6" class="empty">لا توجد مقابلات</td></tr>`}</tbody>
+      }).join('') || `<tr><td colspan="5" class="empty">لا توجد مقابلات</td></tr>`}</tbody>
     </table></div>
   </div>`;
 }
@@ -321,7 +320,7 @@ function wrapLines(ctx, text, maxW) {
 async function buildPoster() {
   const F = '"IBM Plex Sans Arabic", system-ui, sans-serif';
   try { await Promise.all(['400', '600', '700'].map(w => document.fonts.load(`${w} 40px "IBM Plex Sans Arabic"`))); } catch {}
-  const photo = await loadImage(new URL('img/routes-map.jpg?v=25', location.href).href).catch(() => null);
+  const photo = await loadImage(new URL('img/routes-map.jpg?v=26', location.href).href).catch(() => null);
   const W = 2000, H = 1250;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d');

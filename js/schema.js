@@ -15,7 +15,6 @@ export const FOLLOW_UP = {
 // بيانات المقابلة (رأس الدليل)
 export const INFO = [
   { id: 'name', ar: 'اسم المشارك', en: 'Interviewee', type: 'text' },
-  { id: 'position', ar: 'المنصب', en: 'Position', type: 'text' },
 ];
 
 const o = (v, ar, en, extra = {}) => ({ v, ar, en, ...extra });
