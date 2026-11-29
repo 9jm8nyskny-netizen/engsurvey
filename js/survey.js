@@ -1,12 +1,12 @@
-import { SECTIONS, INFO, TITLE, FOLLOW_UP, ROLE_TAG, Q } from './schema.js?v=20';
-import { saveInterview, DEMO } from './data.js?v=20';
+import { SECTIONS, INFO, TITLE, FOLLOW_UP, ROLE_TAG, Q } from './schema.js?v=21';
+import { saveInterview, DEMO } from './data.js?v=21';
 
 const app = document.getElementById('app');
 const progress = document.getElementById('progress');
 const bar = document.getElementById('bar');
 const stepLabel = document.getElementById('stepLabel');
 const TOTAL = SECTIONS.length;
-const MAP = 'img/routes-map.jpg?v=20';
+const MAP = 'img/routes-map.jpg?v=21';
 
 let info = {}, ans = {}, other = {}, notes = {};
 let openNotes = new Set();
@@ -56,14 +56,6 @@ function introHTML() {
       <span class="en">${esc(FOLLOW_UP.en)}</span>
     </div>
 
-    <h3 class="info-title">بيانات المقابلة <span class="en">Interview details</span></h3>
-    <div class="info-grid">
-      ${INFO.map(f => `
-        <label class="field">
-          <span>${esc(f.ar)} <span class="en">${esc(f.en)}</span></span>
-          <input type="${f.type}" data-info="${f.id}" value="${esc(info[f.id] || '')}" ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ''} maxlength="200">
-        </label>`).join('')}
-    </div>
     <div class="nav"><button class="btn btn-primary" data-act="start">ابدأ المقابلة</button></div>
   </div>`;
 }
@@ -89,6 +81,7 @@ function sectionHTML(sec) {
   </div>
   ${sec.groups.map(g => `
     <h3 class="group-title">${esc(g.ar)} <span class="en">${esc(g.en)}</span></h3>
+    ${sec.id === 'A' && g === sec.groups[0] ? infoCardHTML() : ''}
     ${g.map ? mapHTML() : ''}
     ${g.questions.map(questionHTML).join('')}
   `).join('')}
@@ -97,6 +90,19 @@ function sectionHTML(sec) {
     <button class="btn ${isLast ? 'btn-sun' : 'btn-primary'}" data-act="${isLast ? 'submit' : 'next'}" style="flex:1">
       ${isLast ? 'حفظ المقابلة' : 'التالي'}
     </button>
+  </div>`;
+}
+
+function infoCardHTML() {
+  return `
+  <div class="card info-card">
+    <div class="info-grid">
+      ${INFO.map(f => `
+        <label class="field">
+          <span>${esc(f.ar)} <span class="en">${esc(f.en)}</span></span>
+          <input type="${f.type}" data-info="${f.id}" value="${esc(info[f.id] || '')}" maxlength="200" autocomplete="off">
+        </label>`).join('')}
+    </div>
   </div>`;
 }
 

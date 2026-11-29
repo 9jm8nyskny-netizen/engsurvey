@@ -16,9 +16,6 @@ export const FOLLOW_UP = {
 export const INFO = [
   { id: 'name', ar: 'اسم المشارك', en: 'Interviewee', type: 'text' },
   { id: 'position', ar: 'المنصب', en: 'Position', type: 'text' },
-  { id: 'datetime', ar: 'التاريخ / الوقت', en: 'Date / Time', type: 'datetime-local' },
-  { id: 'place', ar: 'المكان', en: 'Place', type: 'text' },
-  { id: 'duration', ar: 'المدة', en: 'Duration', type: 'text', placeholder: 'مثال: 30 دقيقة' },
 ];
 
 const o = (v, ar, en, extra = {}) => ({ v, ar, en, ...extra });

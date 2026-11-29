@@ -1,6 +1,6 @@
 // طبقة البيانات: Firestore عند ربط Firebase، وإلا وضع تجريبي على الجهاز
-import { firebaseConfig, ADMIN_EMAILS } from './firebase-config.js?v=20';
-import { ALL_Q, INFO } from './schema.js?v=20';
+import { firebaseConfig, ADMIN_EMAILS } from './firebase-config.js?v=21';
+import { ALL_Q, INFO } from './schema.js?v=21';
 
 export const DEMO = !firebaseConfig?.apiKey || /PASTE|YOUR_/i.test(firebaseConfig.apiKey);
 export const COLLECTION = 'interviews';
@@ -135,7 +135,7 @@ function sample() {
     notes.q8 = i % 2 ? 'ذكر أن R4 هو الأكثر تعرضاً للشمس بعد العصر.' : '';
     out.push({
       id: 'demo-' + i, demo: true, createdAt: Date.now() - i * 2.3 * 864e5,
-      info: { name, position, datetime: '', place: 'حديقة الأمير ماجد', duration: `${25 + i * 5} دقيقة` },
+      info: { name, position },
       ans, other, notes,
     });
   });

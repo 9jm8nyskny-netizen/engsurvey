@@ -1,5 +1,5 @@
-import { SECTIONS, ALL_Q, Q, INFO, TITLE, optLabel } from './schema.js?v=20';
-import { subscribeInterviews, DEMO, onAdminChange, adminSignIn, adminSignOut, deleteInterviews } from './data.js?v=20';
+import { SECTIONS, ALL_Q, Q, INFO, TITLE, optLabel } from './schema.js?v=21';
+import { subscribeInterviews, DEMO, onAdminChange, adminSignIn, adminSignOut, deleteInterviews } from './data.js?v=21';
 
 const dash = document.getElementById('dash');
 const filtersEl = document.getElementById('filters');
@@ -131,25 +131,22 @@ function listPanel(rows) {
     <div class="rec-wrap"><table class="rec">
       <thead><tr>
         ${can ? '<th class="ck"></th>' : ''}
-        <th>المشارك</th><th>المنصب</th><th>الدور</th><th>التاريخ / الوقت</th><th>المكان</th><th>المدة</th><th></th>
+        <th>المشارك</th><th>المنصب</th><th>الدور</th><th>وقت الحفظ</th><th></th>
       </tr></thead>
       <tbody>${rows.map(r => {
         const role = r.ans?.q1;
         const roleTxt = role === 'other' && r.other?.q1 ? r.other.q1 : ROLE_LBL[role] || '—';
-        const dt = r.info?.datetime ? new Date(r.info.datetime) : null;
         return `<tr class="${selected.has(r.id) ? 'sel' : ''}">
           ${can ? `<td class="ck">${deletable(r.id) ? `<input type="checkbox" data-sel="${esc(r.id)}" ${selected.has(r.id) ? 'checked' : ''} aria-label="تحديد">` : ''}</td>` : ''}
           <td><b>${esc(who(r))}</b></td>
           <td>${esc(r.info?.position || '—')}</td>
           <td><span class="role-chip rc-${esc(role || 'other')}">${esc(roleTxt)}</span></td>
-          <td class="nowrap">${dt && !isNaN(dt) ? fmtDate(dt.getTime()) : `<span class="muted">${fmtDate(r.createdAt)}</span>`}</td>
-          <td>${esc(r.info?.place || '—')}</td>
-          <td class="nowrap">${esc(r.info?.duration || '—')}</td>
+          <td class="nowrap">${fmtDate(r.createdAt)}</td>
           <td class="nowrap"><button class="btn-view" data-view="${esc(r.id)}">عرض</button>
             ${can && deletable(r.id) ? `<button class="btn-x" data-del="${esc(r.id)}" title="حذف" aria-label="حذف" style="display:inline-grid;vertical-align:middle">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>` : ''}</td>
         </tr>`;
-      }).join('') || `<tr><td colspan="8" class="empty">لا توجد مقابلات</td></tr>`}</tbody>
+      }).join('') || `<tr><td colspan="6" class="empty">لا توجد مقابلات</td></tr>`}</tbody>
     </table></div>
   </div>`;
 }
@@ -200,8 +197,7 @@ function viewHTML(r) {
     <span class="badge">${esc(TITLE.ar)}</span>
     <h2>${esc(who(r))}</h2>
     <div class="v-info">${INFO.map(f => {
-      let v = r.info?.[f.id] || '—';
-      if (f.id === 'datetime' && r.info?.datetime) { const d = new Date(r.info.datetime); if (!isNaN(d)) v = fmtDate(d.getTime()); }
+      const v = r.info?.[f.id] || '—';
       return `<div><b>${esc(f.ar)}</b>${esc(v)}</div>`;
     }).join('')}<div><b>وقت الحفظ</b>${fmtDate(r.createdAt)}</div></div>
   </div>
@@ -325,7 +321,7 @@ function wrapLines(ctx, text, maxW) {
 async function buildPoster() {
   const F = '"IBM Plex Sans Arabic", system-ui, sans-serif';
   try { await Promise.all(['400', '600', '700'].map(w => document.fonts.load(`${w} 40px "IBM Plex Sans Arabic"`))); } catch {}
-  const photo = await loadImage(new URL('img/routes-map.jpg?v=20', location.href).href).catch(() => null);
+  const photo = await loadImage(new URL('img/routes-map.jpg?v=21', location.href).href).catch(() => null);
   const W = 2000, H = 1250;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d');
