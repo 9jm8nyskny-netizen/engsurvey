@@ -201,7 +201,7 @@ html { background: var(--sand); }
 body { background: transparent; position: relative; min-height: 100vh; }
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -2;
-  background: #d9e4d6 url("../img/routes-map.jpg?v=24") center 38% / cover no-repeat;
+  background: #d9e4d6 url("../img/routes-map.jpg?v=25") center 38% / cover no-repeat;
 }
 body::after {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
@@ -317,3 +317,17 @@ body::after {
 .hero2:not(.compact) .hero2-text { display: block; text-align: center; padding: 20px 20px 16px; }
 .hero2:not(.compact) .hero2-text .sub, .hero2:not(.compact) .hero2-text .en { text-align: center; }
 .hero2:not(.compact) .hero-loc { justify-content: center; display: flex; }
+
+/* map viewer */
+.map-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 12px; }
+.mapview { position: fixed; inset: 0; z-index: 60; background: #0d2224; display: none; flex-direction: column; }
+.mapview.open { display: flex; }
+.mv-bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; padding-top: max(10px, env(safe-area-inset-top)); background: rgba(255,255,255,.96); }
+.mv-back { display: inline-flex; align-items: center; gap: 6px; background: var(--sea); color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; font-size: 15px; cursor: pointer; }
+.mv-title { flex: 1; font-weight: 600; font-size: 14px; color: #0a3f45; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mv-zoom { width: 44px; height: 44px; border-radius: 10px; border: 1.5px solid #c4e1e1; background: #fff; color: var(--sea); font-size: 22px; font-weight: 700; cursor: pointer; }
+.mv-stage { direction: ltr; flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y pinch-zoom; }
+.mv-stage img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; display: block; }
+.mapview.zoomed .mv-stage { display: block; }
+.mapview.zoomed .mv-stage img { max-width: none; max-height: none; width: 1448px; cursor: zoom-out; }
+@media (min-width: 1500px) { .mapview.zoomed .mv-stage img { width: 2200px; } }

@@ -1,12 +1,12 @@
-import { SECTIONS, INFO, TITLE, FOLLOW_UP, ROLE_TAG, Q } from './schema.js?v=24';
-import { saveInterview, DEMO } from './data.js?v=24';
+import { SECTIONS, INFO, TITLE, FOLLOW_UP, ROLE_TAG, Q } from './schema.js?v=25';
+import { saveInterview, DEMO } from './data.js?v=25';
 
 const app = document.getElementById('app');
 const progress = document.getElementById('progress');
 const bar = document.getElementById('bar');
 const stepLabel = document.getElementById('stepLabel');
 const TOTAL = SECTIONS.length;
-const MAP = 'img/routes-map.jpg?v=24';
+const MAP = 'img/routes-map.jpg?v=25';
 
 let info = {}, ans = {}, other = {}, notes = {};
 let openNotes = new Set();
@@ -102,9 +102,9 @@ function infoCardHTML() {
 function mapHTML() {
   return `
   <figure class="card map-card">
-    <a href="${MAP}" target="_blank" rel="noopener" title="فتح الخريطة بحجم كامل">
+    <button type="button" class="map-open" data-act="map" title="تكبير الخريطة">
       <img src="${MAP}" alt="منطقة الدراسة ومسارات المشي R1–R4 في حديقة الأمير ماجد" loading="lazy" width="1448" height="1086">
-    </a>
+    </button>
     <figcaption>منطقة الدراسة ومسارات المشي (R1–R4)، حديقة الأمير ماجد. <span class="en">Study area and walking routes (R1–R4), Prince Majid Park. Source: Author.</span>
       <span class="zoom">اضغط على الخريطة لتكبيرها</span></figcaption>
   </figure>`;
@@ -300,6 +300,7 @@ app.addEventListener('click', e => {
     case 'prev': step--; render(); break;
     case 'submit': submit(act); break;
     case 'restart': info = {}; ans = {}; other = {}; notes = {}; openNotes = new Set(); step = 0; render(); break;
+    case 'map': openMap(); break;
     case 'note': {
       const id = act.dataset.id; openNotes.add(id); rerenderQuestion(id);
       document.querySelector(`[data-note="${id}"]`)?.focus();
@@ -316,6 +317,61 @@ app.addEventListener('input', e => {
   else if (d.other) other[d.other] = e.target.value;
   else if (d.note) notes[d.note] = e.target.value;
 });
+
+/* ---------------- map viewer (same page) ---------------- */
+let mapEl = null;
+function openMap() {
+  if (!mapEl) {
+    mapEl = document.createElement('div');
+    mapEl.className = 'mapview';
+    mapEl.setAttribute('role', 'dialog');
+    mapEl.setAttribute('aria-modal', 'true');
+    mapEl.setAttribute('aria-label', 'خريطة مسارات المشي');
+    mapEl.innerHTML = `
+      <div class="mv-bar">
+        <button type="button" class="mv-back" data-mv="close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          عودة
+        </button>
+        <span class="mv-title">منطقة الدراسة ومسارات المشي (R1–R4)</span>
+        <button type="button" class="mv-zoom" data-mv="zoom" aria-label="تكبير">＋</button>
+      </div>
+      <div class="mv-stage"><img src="${MAP}" alt="منطقة الدراسة ومسارات المشي R1–R4 في حديقة الأمير ماجد"></div>`;
+    document.body.appendChild(mapEl);
+    mapEl.addEventListener('click', e => {
+      const a = e.target.closest('[data-mv]')?.dataset.mv;
+      if (a === 'close') history.back();
+      else if (a === 'zoom' || e.target.tagName === 'IMG') toggleZoom(e);
+    });
+  }
+  mapEl.classList.remove('zoomed');
+  mapEl.querySelector('.mv-zoom').textContent = '＋';
+  mapEl.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  history.pushState({ map: true }, '');
+  mapEl.querySelector('.mv-back').focus();
+}
+function toggleZoom(e) {
+  const stage = mapEl.querySelector('.mv-stage');
+  const img = stage.querySelector('img');
+  const z = !mapEl.classList.contains('zoomed');
+  // keep the tapped point under the finger when zooming in
+  let rx = 0.5, ry = 0.5;
+  if (e && e.target === img) { const r = img.getBoundingClientRect(); rx = (e.clientX - r.left) / r.width; ry = (e.clientY - r.top) / r.height; }
+  mapEl.classList.toggle('zoomed', z);
+  mapEl.querySelector('.mv-zoom').textContent = z ? '－' : '＋';
+  if (z) requestAnimationFrame(() => {
+    stage.scrollLeft = rx * img.offsetWidth - stage.clientWidth / 2;
+    stage.scrollTop = ry * img.offsetHeight - stage.clientHeight / 2;
+  });
+}
+function closeMap() {
+  if (!mapEl?.classList.contains('open')) return;
+  mapEl.classList.remove('open');
+  document.body.style.overflow = '';
+}
+window.addEventListener('popstate', closeMap);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && mapEl?.classList.contains('open')) history.back(); });
 
 window.addEventListener('beforeunload', e => {
   if (typeof step === 'number' && step >= 1) { e.preventDefault(); e.returnValue = ''; }

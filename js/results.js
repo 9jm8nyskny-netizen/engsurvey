@@ -1,5 +1,5 @@
-import { SECTIONS, ALL_Q, Q, INFO, TITLE, optLabel } from './schema.js?v=24';
-import { subscribeInterviews, DEMO, onAdminChange, adminSignIn, adminSignOut, deleteInterviews } from './data.js?v=24';
+import { SECTIONS, ALL_Q, Q, INFO, TITLE, optLabel } from './schema.js?v=25';
+import { subscribeInterviews, DEMO, onAdminChange, adminSignIn, adminSignOut, deleteInterviews } from './data.js?v=25';
 
 const dash = document.getElementById('dash');
 const filtersEl = document.getElementById('filters');
@@ -321,7 +321,7 @@ function wrapLines(ctx, text, maxW) {
 async function buildPoster() {
   const F = '"IBM Plex Sans Arabic", system-ui, sans-serif';
   try { await Promise.all(['400', '600', '700'].map(w => document.fonts.load(`${w} 40px "IBM Plex Sans Arabic"`))); } catch {}
-  const photo = await loadImage(new URL('img/routes-map.jpg?v=24', location.href).href).catch(() => null);
+  const photo = await loadImage(new URL('img/routes-map.jpg?v=25', location.href).href).catch(() => null);
   const W = 2000, H = 1250;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d');

@@ -1,6 +1,6 @@
 // طبقة البيانات: Firestore عند ربط Firebase، وإلا وضع تجريبي على الجهاز
-import { firebaseConfig, ADMIN_EMAILS } from './firebase-config.js?v=24';
-import { ALL_Q, INFO } from './schema.js?v=24';
+import { firebaseConfig, ADMIN_EMAILS } from './firebase-config.js?v=25';
+import { ALL_Q, INFO } from './schema.js?v=25';
 
 export const DEMO = !firebaseConfig?.apiKey || /PASTE|YOUR_/i.test(firebaseConfig.apiKey);
 export const COLLECTION = 'interviews';
