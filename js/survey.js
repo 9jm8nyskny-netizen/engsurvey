@@ -1,12 +1,12 @@
-import { SECTIONS, INFO, TITLE, FOLLOW_UP, ROLE_TAG, Q } from './schema.js?v=21';
-import { saveInterview, DEMO } from './data.js?v=21';
+import { SECTIONS, INFO, TITLE, FOLLOW_UP, ROLE_TAG, Q } from './schema.js?v=22';
+import { saveInterview, DEMO } from './data.js?v=22';
 
 const app = document.getElementById('app');
 const progress = document.getElementById('progress');
 const bar = document.getElementById('bar');
 const stepLabel = document.getElementById('stepLabel');
 const TOTAL = SECTIONS.length;
-const MAP = 'img/routes-map.jpg?v=21';
+const MAP = 'img/routes-map.jpg?v=22';
 
 let info = {}, ans = {}, other = {}, notes = {};
 let openNotes = new Set();
@@ -50,6 +50,7 @@ function introHTML() {
       <span class="fact">أ و د: للاثنين</span>
       <span class="fact">ب: مدير المشروع</span>
       <span class="fact">ج: مهندس المشروع</span>
+      <span class="fact req">كل الأسئلة مطلوبة</span>
     </div>
     <div class="follow">
       <b>${esc(FOLLOW_UP.ar)}</b>
@@ -103,6 +104,7 @@ function infoCardHTML() {
           <input type="${f.type}" data-info="${f.id}" value="${esc(info[f.id] || '')}" maxlength="200" autocomplete="off">
         </label>`).join('')}
     </div>
+    <div class="err-msg"></div>
   </div>`;
 }
 
@@ -136,7 +138,6 @@ function otherHTML(q) {
 function questionHTML(q) {
   let hint = '';
   if (q.type === 'multi') hint = '(اختر الكل)';
-  if (q.required) hint = '(مطلوب)';
   let body = '';
 
   if (q.type === 'single' || q.type === 'multi') {
@@ -218,15 +219,46 @@ function choose(btn) {
   }
 }
 
+// كل الأسئلة مطلوبة (الملاحظات اختيارية)
+const filled = v => Array.isArray(v) ? v.length > 0 : (typeof v === 'string' ? v.trim() !== '' : v !== undefined && v !== null);
+const hasOther = v => v === 'other' || (Array.isArray(v) && v.includes('other'));
+
+function problem(q) {
+  const v = ans[q.id];
+  if (q.type === 'matrix') {
+    const miss = q.rows.filter(r => !(v && v[r.v])).map(r => r.v);
+    return miss.length ? `اختر التظليل لكل مسار: ${miss.join('، ')}` : '';
+  }
+  if (!filled(v)) return 'الرجاء الإجابة على هذا السؤال';
+  if (hasOther(v) && !filled(other[q.id])) return 'اكتب توضيح «أخرى»';
+  for (const sq of q.subs || []) if (!filled(ans[sq.id])) return `الرجاء الإجابة على: ${sq.ar}`;
+  return '';
+}
+
 function validate(sec) {
-  for (const q of sec.groups.flatMap(g => g.questions)) {
-    if (q.required && (ans[q.id] === undefined || ans[q.id] === '')) {
-      const card = document.getElementById('card-' + q.id);
+  let first = null, count = 0;
+  document.querySelectorAll('.card.missing').forEach(c => c.classList.remove('missing'));
+  if (sec.id === 'A') {
+    const card = document.querySelector('.info-card');
+    const miss = INFO.filter(f => !filled(info[f.id]));
+    if (miss.length) {
       card.classList.add('missing');
-      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      toast('هذا السؤال مطلوب', true);
-      return false;
+      card.querySelector('.err-msg').textContent = `الرجاء كتابة: ${miss.map(f => f.ar).join(' و')}`;
+      first = card; count++;
     }
+  }
+  for (const q of sec.groups.flatMap(g => g.questions)) {
+    const msg = problem(q);
+    if (!msg) continue;
+    const card = document.getElementById('card-' + q.id);
+    card.classList.add('missing');
+    card.querySelector('.err-msg').textContent = msg;
+    first = first || card; count++;
+  }
+  if (first) {
+    first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    toast(count === 1 ? 'باقي سؤال واحد بدون إجابة' : `باقي ${count} أسئلة بدون إجابة`, true);
+    return false;
   }
   return true;
 }
@@ -287,6 +319,7 @@ app.addEventListener('click', e => {
 
 app.addEventListener('input', e => {
   const d = e.target.dataset || {};
+  e.target.closest('.card')?.classList.remove('missing');
   if (d.info) info[d.info] = e.target.value;
   else if (d.text) ans[d.text] = e.target.value;
   else if (d.other) other[d.other] = e.target.value;
