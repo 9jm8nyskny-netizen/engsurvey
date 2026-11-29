@@ -1,12 +1,12 @@
-import { SECTIONS, INFO, TITLE, FOLLOW_UP, ROLE_TAG, Q } from './schema.js?v=23';
-import { saveInterview, DEMO } from './data.js?v=23';
+import { SECTIONS, INFO, TITLE, FOLLOW_UP, ROLE_TAG, Q } from './schema.js?v=24';
+import { saveInterview, DEMO } from './data.js?v=24';
 
 const app = document.getElementById('app');
 const progress = document.getElementById('progress');
 const bar = document.getElementById('bar');
 const stepLabel = document.getElementById('stepLabel');
 const TOTAL = SECTIONS.length;
-const MAP = 'img/routes-map.jpg?v=23';
+const MAP = 'img/routes-map.jpg?v=24';
 
 let info = {}, ans = {}, other = {}, notes = {};
 let openNotes = new Set();
@@ -43,11 +43,11 @@ function render() {
 function introHTML() {
   return `
   <div class="card intro simple" style="margin-top:16px">
-    <p class="lead">نبي نعرف رأيك في <b>التظليل والحرارة</b> على مسارات المشي في الحديقة، وكيف تأثر على استخدام الناس لها.</p>
-    <ul class="mini">
-      <li>31 سؤالاً، أغلبها اختيار من متعدد</li>
-      <li>كل الأسئلة مطلوبة</li>
-    </ul>
+    <p class="lead">تهدف هذه المقابلة إلى التعرّف على دور <b>التظليل</b> و<b>الحرارة</b> في مسارات المشي بحديقة الأمير ماجد، وأثرهما على استخدام الزوار لها.</p>
+    <div class="mini">
+      <span>عدد الأسئلة: 31 سؤالاً</span>
+      <span>جميع الأسئلة إلزامية</span>
+    </div>
     <div class="nav"><button class="btn btn-primary" data-act="start">ابدأ المقابلة</button></div>
   </div>`;
 }
@@ -220,9 +220,9 @@ function problem(q) {
     const miss = q.rows.filter(r => !(v && v[r.v])).map(r => r.v);
     return miss.length ? `اختر التظليل لكل مسار: ${miss.join('، ')}` : '';
   }
-  if (!filled(v)) return 'الرجاء الإجابة على هذا السؤال';
-  if (hasOther(v) && !filled(other[q.id])) return 'اكتب توضيح «أخرى»';
-  for (const sq of q.subs || []) if (!filled(ans[sq.id])) return `الرجاء الإجابة على: ${sq.ar}`;
+  if (!filled(v)) return 'يرجى الإجابة على هذا السؤال';
+  if (hasOther(v) && !filled(other[q.id])) return 'يرجى توضيح خيار «أخرى»';
+  for (const sq of q.subs || []) if (!filled(ans[sq.id])) return `يرجى الإجابة على: ${sq.ar}`;
   return '';
 }
 
@@ -234,7 +234,7 @@ function validate(sec) {
     const miss = INFO.filter(f => !filled(info[f.id]));
     if (miss.length) {
       card.classList.add('missing');
-      card.querySelector('.err-msg').textContent = `الرجاء كتابة: ${miss.map(f => f.ar).join(' و')}`;
+      card.querySelector('.err-msg').textContent = `يرجى كتابة: ${miss.map(f => f.ar).join(' و')}`;
       first = card; count++;
     }
   }
@@ -248,7 +248,7 @@ function validate(sec) {
   }
   if (first) {
     first.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    toast(count === 1 ? 'باقي سؤال واحد بدون إجابة' : `باقي ${count} أسئلة بدون إجابة`, true);
+    toast(count === 1 ? 'يوجد سؤال لم تتم الإجابة عليه' : `يوجد ${count} أسئلة لم تتم الإجابة عليها`, true);
     return false;
   }
   return true;

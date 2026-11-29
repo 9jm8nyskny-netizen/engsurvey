@@ -201,7 +201,7 @@ html { background: var(--sand); }
 body { background: transparent; position: relative; min-height: 100vh; }
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -2;
-  background: #d9e4d6 url("../img/routes-map.jpg?v=23") center 38% / cover no-repeat;
+  background: #d9e4d6 url("../img/routes-map.jpg?v=24") center 38% / cover no-repeat;
 }
 body::after {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
@@ -309,5 +309,11 @@ body::after {
 .fact.req { background: #fdecea; color: #a23a22; }
 
 .hero2-text .sub { display: block; font-size: 16px; color: #3f5658; font-weight: 500; }
-.intro.simple .lead { font-size: 17px; line-height: 1.8; margin: 0 0 12px; }
-.intro.simple .mini { margin: 0; padding: 0 18px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.9; }
+.intro.simple { text-align: center; }
+.intro.simple .lead { font-size: 17px; line-height: 1.9; margin: 4px 0 14px; }
+.intro.simple .mini { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.intro.simple .mini span { background: var(--sea-soft); color: var(--sea); border-radius: 999px; padding: 4px 14px; font-size: 14px; font-weight: 600; }
+/* centered title on the interview page */
+.hero2:not(.compact) .hero2-text { display: block; text-align: center; padding: 20px 20px 16px; }
+.hero2:not(.compact) .hero2-text .sub, .hero2:not(.compact) .hero2-text .en { text-align: center; }
+.hero2:not(.compact) .hero-loc { justify-content: center; display: flex; }
