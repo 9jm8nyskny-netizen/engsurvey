@@ -201,7 +201,7 @@ html { background: var(--sand); }
 body { background: transparent; position: relative; min-height: 100vh; }
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -2;
-  background: #d9e4d6 url("../img/routes-map.jpg?v=22") center 38% / cover no-repeat;
+  background: #d9e4d6 url("../img/routes-map.jpg?v=23") center 38% / cover no-repeat;
 }
 body::after {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
@@ -307,3 +307,7 @@ body::after {
 @media (max-width: 420px) { .seg-btn { font-size: 13px; } .m-row { grid-template-columns: 44px 1fr; } }
 
 .fact.req { background: #fdecea; color: #a23a22; }
+
+.hero2-text .sub { display: block; font-size: 16px; color: #3f5658; font-weight: 500; }
+.intro.simple .lead { font-size: 17px; line-height: 1.8; margin: 0 0 12px; }
+.intro.simple .mini { margin: 0; padding: 0 18px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.9; }

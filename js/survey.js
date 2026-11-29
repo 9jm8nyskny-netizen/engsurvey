@@ -1,12 +1,12 @@
-import { SECTIONS, INFO, TITLE, FOLLOW_UP, ROLE_TAG, Q } from './schema.js?v=22';
-import { saveInterview, DEMO } from './data.js?v=22';
+import { SECTIONS, INFO, TITLE, FOLLOW_UP, ROLE_TAG, Q } from './schema.js?v=23';
+import { saveInterview, DEMO } from './data.js?v=23';
 
 const app = document.getElementById('app');
 const progress = document.getElementById('progress');
 const bar = document.getElementById('bar');
 const stepLabel = document.getElementById('stepLabel');
 const TOTAL = SECTIONS.length;
-const MAP = 'img/routes-map.jpg?v=22';
+const MAP = 'img/routes-map.jpg?v=23';
 
 let info = {}, ans = {}, other = {}, notes = {};
 let openNotes = new Set();
@@ -42,21 +42,12 @@ function render() {
 
 function introHTML() {
   return `
-  <div class="card intro" style="margin-top:16px">
-    <p class="study">${esc(TITLE.study)}</p>
-    <p>مقابلة مع <b>مدير المشروع</b> و<b>مهندس المشروع</b> في حديقة الأمير ماجد عن التظليل والحرارة واستخدام مسارات المشي.</p>
-    <div class="facts">
-      <span class="fact">4 أجزاء · 31 سؤالاً</span>
-      <span class="fact">أ و د: للاثنين</span>
-      <span class="fact">ب: مدير المشروع</span>
-      <span class="fact">ج: مهندس المشروع</span>
-      <span class="fact req">كل الأسئلة مطلوبة</span>
-    </div>
-    <div class="follow">
-      <b>${esc(FOLLOW_UP.ar)}</b>
-      <span class="en">${esc(FOLLOW_UP.en)}</span>
-    </div>
-
+  <div class="card intro simple" style="margin-top:16px">
+    <p class="lead">نبي نعرف رأيك في <b>التظليل والحرارة</b> على مسارات المشي في الحديقة، وكيف تأثر على استخدام الناس لها.</p>
+    <ul class="mini">
+      <li>31 سؤالاً، أغلبها اختيار من متعدد</li>
+      <li>كل الأسئلة مطلوبة</li>
+    </ul>
     <div class="nav"><button class="btn btn-primary" data-act="start">ابدأ المقابلة</button></div>
   </div>`;
 }
