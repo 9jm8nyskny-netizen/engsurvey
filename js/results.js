@@ -1,5 +1,5 @@
-import { SECTIONS, ALL_Q, Q, INFO, TITLE, optLabel } from './schema.js?v=26';
-import { subscribeInterviews, DEMO, onAdminChange, adminSignIn, adminSignOut, deleteInterviews } from './data.js?v=26';
+import { SECTIONS, ALL_Q, Q, INFO, TITLE, optLabel } from './schema.js?v=27';
+import { subscribeInterviews, DEMO, onAdminChange, adminSignIn, adminSignOut, deleteInterviews } from './data.js?v=27';
 
 const dash = document.getElementById('dash');
 const filtersEl = document.getElementById('filters');
@@ -152,7 +152,6 @@ function listPanel(rows) {
 
 /* ---------------- main render ---------------- */
 function render() {
-  if (!admin?.admin) return;
   const rows = filtered();
   if (!all.length) {
     dash.innerHTML = `<div class="state"><h3 style="color:var(--ink)">لا توجد مقابلات بعد</h3>شارك رابط المقابلة وستظهر الإجابات هنا مباشرة.</div>`;
@@ -320,7 +319,7 @@ function wrapLines(ctx, text, maxW) {
 async function buildPoster() {
   const F = '"IBM Plex Sans Arabic", system-ui, sans-serif';
   try { await Promise.all(['400', '600', '700'].map(w => document.fonts.load(`${w} 40px "IBM Plex Sans Arabic"`))); } catch {}
-  const photo = await loadImage(new URL('img/routes-map.jpg?v=26', location.href).href).catch(() => null);
+  const photo = await loadImage(new URL('img/routes-map.jpg?v=27', location.href).href).catch(() => null);
   const W = 2000, H = 1250;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d');
@@ -429,25 +428,27 @@ adminBtn.onclick = async () => {
 function paint() {
   if (DEMO) adminBtn.hidden = true;
   else if (admin) { adminBtn.textContent = 'خروج'; adminBtn.title = admin.email; adminBtn.classList.add('on'); }
-  else { adminBtn.textContent = 'دخول المسؤول'; adminBtn.title = ''; adminBtn.classList.remove('on'); }
+  else { adminBtn.textContent = 'دخول للحذف'; adminBtn.title = 'الدخول مطلوب فقط لحذف المقابلات'; adminBtn.classList.remove('on'); }
 }
 
 renderFilters();
-setLocked(true);
-onAdminChange(async u => {
-  admin = u; paint();
-  if (unsub) { try { unsub(); } catch {} unsub = null; }
-  all = []; selected.clear();
-  if (!u) { setLocked(true); dash.innerHTML = gateHTML(); return; }
-  if (!u.admin) { setLocked(true); dash.innerHTML = gateHTML(`الحساب ${esc(u.email)} ما عنده صلاحية. سجّل الخروج وادخل بالحساب المسموح له.`); return; }
-  setLocked(false);
-  dash.innerHTML = '<div class="state">جارٍ تحميل المقابلات…</div>';
+setLocked(false);
+
+// النتائج مفتوحة لأي شخص عنده الرابط — الدخول فقط لحذف المقابلات
+(async () => {
   try {
-    unsub = await subscribeInterviews(rows => { all = rows; render(); }, err => {
+    await subscribeInterviews(rows => { all = rows; render(); }, err => {
       console.error(err);
-      dash.innerHTML = `<div class="state"><h3 style="color:var(--danger)">تعذّر قراءة المقابلات</h3>تأكد من قواعد Firestore (firestore.rules).<br><small dir="ltr">${esc(err?.code || err?.message || '')}</small></div>`;
+      dash.innerHTML = `<div class="state"><h3 style="color:var(--danger)">تعذّر قراءة المقابلات</h3>تأكد من نشر قواعد Firestore الجديدة.<br><small dir="ltr">${esc(err?.code || err?.message || '')}</small></div>`;
     });
   } catch (err) {
     dash.innerHTML = `<div class="state"><h3 style="color:var(--danger)">تعذّر الاتصال بـ Firebase</h3><small dir="ltr">${esc(err?.message || '')}</small></div>`;
   }
-}).catch(e => { console.error(e); dash.innerHTML = gateHTML('تعذّر تحميل نظام الدخول، حدّث الصفحة.'); });
+})();
+
+onAdminChange(u => {
+  admin = u; paint();
+  if (u && !u.admin && !u.demo) toast('هذا الحساب ما عنده صلاحية الحذف', true);
+  selected.clear();
+  if (all.length) render();
+}).catch(e => console.error(e));

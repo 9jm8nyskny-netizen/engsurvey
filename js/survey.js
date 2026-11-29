@@ -1,12 +1,12 @@
-import { SECTIONS, INFO, TITLE, FOLLOW_UP, ROLE_TAG, Q } from './schema.js?v=26';
-import { saveInterview, DEMO } from './data.js?v=26';
+import { SECTIONS, INFO, TITLE, FOLLOW_UP, ROLE_TAG, Q } from './schema.js?v=27';
+import { saveInterview, DEMO } from './data.js?v=27';
 
 const app = document.getElementById('app');
 const progress = document.getElementById('progress');
 const bar = document.getElementById('bar');
 const stepLabel = document.getElementById('stepLabel');
 const TOTAL = SECTIONS.length;
-const MAP = 'img/routes-map.jpg?v=26';
+const MAP = 'img/routes-map.jpg?v=27';
 
 let info = {}, ans = {}, other = {}, notes = {};
 let openNotes = new Set();

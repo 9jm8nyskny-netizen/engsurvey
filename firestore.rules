@@ -20,8 +20,10 @@ service cloud.firestore {
         && (!('other' in request.resource.data) || request.resource.data.other is map)
         && (!('notes' in request.resource.data) || request.resource.data.notes is map);
 
-      // القراءة والحذف: صاحب البحث فقط بعد الدخول بحساب Google
-      allow read, delete: if isAdmin();
+      // القراءة مفتوحة لأي شخص عنده رابط النتائج
+      allow read: if true;
+      // الحذف: صاحب البحث فقط بعد الدخول بحساب Google
+      allow delete: if isAdmin();
       allow update: if false;
     }
 
